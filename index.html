@@ -850,6 +850,44 @@
             o.start(t + i * 0.16); o.stop(t + i * 0.16 + 0.16);
           });
           if (navigator.vibrate) navigator.vibrate(final ? [120, 60, 200] : [140]);
+          iosHaptic(final ? 3 : 2);
+          flashCue();
+        }
+        /* iOS Safari has no navigator.vibrate; toggling a switch input
+           triggers the system haptic on iOS 17.4+ */
+        var hapticLabel = null;
+        function iosHaptic(times) {
+          try {
+            if (!hapticLabel) {
+              hapticLabel = document.createElement("label");
+              hapticLabel.style.cssText = "position:fixed;left:-9999px;top:0;opacity:0;pointer-events:none;";
+              var input = document.createElement("input");
+              input.type = "checkbox";
+              input.setAttribute("switch", "");
+              hapticLabel.appendChild(input);
+              document.body.appendChild(hapticLabel);
+            }
+            var n = 0;
+            var tick = function () {
+              hapticLabel.click();
+              n++;
+              if (n < times) setTimeout(tick, 180);
+            };
+            tick();
+          } catch (e) {}
+        }
+        function flashCue() {
+          try {
+            var el = document.getElementById("cueFlash");
+            if (!el) {
+              el = document.createElement("div");
+              el.id = "cueFlash";
+              el.style.cssText = "position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .12s;z-index:9999;";
+              document.body.appendChild(el);
+            }
+            el.style.opacity = "0.35";
+            setTimeout(function () { el.style.opacity = "0"; }, 160);
+          } catch (e) {}
         }
         $("soundToggle").addEventListener("click", function () {
           soundOn = !soundOn;
