@@ -482,7 +482,7 @@
           <section class="stage" id="stage" aria-label="抽出タイマー">
             <div class="stage-head">
               <span class="phase-label" id="phaseLabel">スタート待ち</span>
-              <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" title="合図音とバイブのオン／オフ">合図音 ON</button>
+              <button class="sound-toggle" id="soundToggle" type="button" aria-pressed="true" title="合図音のオン／オフ">合図音 ON</button>
             </div>
             <div class="clock mono" id="clock">0:00</div>
             <div class="clock-sub" id="clockSub">全5投 ・ 落ち切り目安 3:30〜4:00</div>
@@ -506,7 +506,7 @@
                 リセット
               </button>
             </div>
-            <p class="stage-note">各投のタイミングで音とバイブで合図します。前の投が落ち切ってから次を注ぐのがルールです。</p>
+            <p class="stage-note">各投のタイミングで音で合図します。前の投が落ち切ってから次を注ぐのがルールです。</p>
           </section>
 
           <figure class="photo-card">
@@ -850,45 +850,6 @@
             o.start(t + i * 0.16); o.stop(t + i * 0.16 + 0.16);
           });
           if (navigator.vibrate) navigator.vibrate(final ? [120, 60, 200] : [140]);
-          iosHaptic(final ? 3 : 2);
-          flashCue();
-        }
-        /* iOS Safari has no navigator.vibrate; toggling a switch input
-           triggers the system haptic on iOS 17.4+ */
-        var hapticLabel = null;
-        function iosHaptic(times) {
-          try {
-            if (!hapticLabel) {
-              hapticLabel = document.createElement("label");
-              hapticLabel.style.cssText = "position:fixed;right:0;bottom:0;width:2px;height:2px;overflow:hidden;opacity:0.01;z-index:1;";
-              var input = document.createElement("input");
-              input.type = "checkbox";
-              input.setAttribute("switch", "");
-              input.style.cssText = "width:2px;height:2px;margin:0;";
-              hapticLabel.appendChild(input);
-              document.body.appendChild(hapticLabel);
-            }
-            var n = 0;
-            var tick = function () {
-              hapticLabel.click();
-              n++;
-              if (n < times) setTimeout(tick, 180);
-            };
-            tick();
-          } catch (e) {}
-        }
-        function flashCue() {
-          try {
-            var el = document.getElementById("cueFlash");
-            if (!el) {
-              el = document.createElement("div");
-              el.id = "cueFlash";
-              el.style.cssText = "position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .12s;z-index:9999;";
-              document.body.appendChild(el);
-            }
-            el.style.opacity = "0.35";
-            setTimeout(function () { el.style.opacity = "0"; }, 160);
-          } catch (e) {}
         }
         $("soundToggle").addEventListener("click", function () {
           soundOn = !soundOn;
